@@ -146,7 +146,11 @@ const structuredData = [
   esPath={esPath}
   enPath={enPath}
 >
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+  />
   <article class="post-article">
     <nav class="post-top-bar" aria-label={t('post.returnAria')}>
       <div class="top-nav-links">
