@@ -5,10 +5,8 @@
     "**/*"
   ],
   "exclude": [
-    "dist"
-  ],
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact"
-  }
+    "dist",
+    "_arsarka_export",
+    "node_modules"
+  ]
 }

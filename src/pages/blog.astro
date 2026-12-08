@@ -2,8 +2,11 @@
 import BlogLayout from '../layouts/BlogLayout.astro';
 import BlogPost from '../components/BlogPost.astro';
 import { getAllArchiveEntries } from '../utils/archive';
+import { getLangFromLocale, useTranslations } from '../i18n/ui';
 
-const allPosts = await getAllArchiveEntries();
+const lang = getLangFromLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const allPosts = await getAllArchiveEntries(lang);
 const pageTitle = "BLOG_ARCHIVE // COLLECTIONS";
 
 const countByCol = (colId: string) =>
@@ -20,43 +23,43 @@ const countByCol = (colId: string) =>
     <header class="archive-header">
       <div class="archive-intro">
         <div class="intro-top">
-          <h1>ARCHIVO GENERAL DE PUBLICACIONES</h1>
+          <h1>{t('blog.title')}</h1>
           <input
             type="search"
             id="archive-search"
             class="archive-search"
-            placeholder="Filtrar por título o contenido..."
-            aria-label="Filtrar publicaciones por título o descripción"
+            placeholder={t('blog.searchPlaceholder')}
+            aria-label={t('blog.searchAria')}
           />
         </div>
         <p>
-          Selecciona una colección para filtrar los nodos o explora el archivo completo ({allPosts.length} textos).
+          {t('blog.subtitlePrefix')} ({allPosts.length} {t('blog.texts')}).
         </p>
       </div>
 
-      <div class="collections-nav" role="tablist" aria-label="Filtrar por colección">
+      <div class="collections-nav" role="tablist" aria-label={t('blog.filterAria')}>
         <label for="filter-all" class="col-card">
           <span class="col-id">[ALL_NODES]</span>
-          <strong>ARCHIVO COMPLETO</strong>
-          <span class="col-total">{allPosts.length} textos</span>
+          <strong>{t('blog.allNodes')}</strong>
+          <span class="col-total">{allPosts.length} {t('blog.texts')}</span>
         </label>
 
         <label for="filter-cinema" class="col-card">
           <span class="col-id">01 // CINEMA_STUDIES</span>
-          <strong>Estudios de Cine &amp; Medios</strong>
-          <span class="col-total">{countByCol('cinema_studies')} textos</span>
+          <strong>{lang === 'en' ? 'Cinema & Media Studies' : 'Estudios de Cine & Medios'}</strong>
+          <span class="col-total">{countByCol('cinema_studies')} {t('blog.texts')}</span>
         </label>
 
         <label for="filter-essays" class="col-card">
           <span class="col-id">02 // ESSAYS</span>
-          <strong>Ensayos &amp; Pensamiento</strong>
-          <span class="col-total">{countByCol('essays')} textos</span>
+          <strong>{lang === 'en' ? 'Essays & Thought' : 'Ensayos & Pensamiento'}</strong>
+          <span class="col-total">{countByCol('essays')} {t('blog.texts')}</span>
         </label>
 
         <label for="filter-literature" class="col-card">
           <span class="col-id">03 // LITERATURE</span>
-          <strong>Literatura &amp; Crónicas</strong>
-          <span class="col-total">{countByCol('literature')} textos</span>
+          <strong>{lang === 'en' ? 'Literature & Chronicles' : 'Literatura & Crónicas'}</strong>
+          <span class="col-total">{countByCol('literature')} {t('blog.texts')}</span>
         </label>
       </div>
     </header>

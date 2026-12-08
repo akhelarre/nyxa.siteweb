@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { isSafeAssetUrl } from './utils/urlValidation';
 
 const stringOrArrayToString = z
   .any()
@@ -31,13 +32,22 @@ const entrySchema = z
     author: stringOrArrayToString,
     collection: stringOrArrayToString,
     layout: stringOrArrayToString,
+    lang: z.enum(['es', 'en']).optional(),
+    urlSlug: stringOrArrayToString,
+    translationKey: stringOrArrayToString,
     image: z
       .any()
       .optional()
       .transform((val) => {
         if (!val) return undefined;
-        if (typeof val === 'string') return { url: val, alt: '' };
-        if (typeof val === 'object' && val.url) return { url: String(val.url), alt: String(val.alt || '') };
+        if (typeof val === 'string') {
+          const safeUrl = isSafeAssetUrl(val);
+          return safeUrl ? { url: safeUrl, alt: '' } : undefined;
+        }
+        if (typeof val === 'object' && val.url) {
+          const safeUrl = isSafeAssetUrl(String(val.url));
+          return safeUrl ? { url: safeUrl, alt: String(val.alt || '') } : undefined;
+        }
         return undefined;
       }),
     tags: z
@@ -62,6 +72,18 @@ export const collections = {
   }),
   literature: defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/content/literature' }),
+    schema: entrySchema,
+  }),
+  en_cinema_studies: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/en/cinema_studies' }),
+    schema: entrySchema,
+  }),
+  en_essays: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/en/essays' }),
+    schema: entrySchema,
+  }),
+  en_literature: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/en/literature' }),
     schema: entrySchema,
   }),
 };

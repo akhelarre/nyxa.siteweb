@@ -1,43 +1,74 @@
 ---
-import ThemeIcon from './ThemeIcon.astro';
+import { getRelativeLocaleUrl } from "astro:i18n";
+import ThemeIcon from "./ThemeIcon.astro";
+import {
+  getLangFromLocale,
+  getLocalizedPath,
+  useTranslations,
+} from "../i18n/ui";
+
+interface Props {
+  switchHref?: string;
+}
+
+const lang = getLangFromLocale(Astro.currentLocale);
+const targetLang = lang === "es" ? "en" : "es";
+const t = useTranslations(lang);
+const switchHref = Astro.props.switchHref || getLocalizedPath(targetLang, Astro.url.pathname);
 ---
 
 <header class="cell-header">
   <div class="brand-bar">
-    <a href="/" class="sys-id">SYS.33 // DISEÑADORA VIRTUAL</a>
+    <a href={getRelativeLocaleUrl(lang, "")} class="sys-id">
+      {t("header.sysId")}
+    </a>
     <div class="header-controls">
+      <a
+        href={switchHref}
+        class="lang-switch"
+        hreflang={targetLang}
+        data-target-lang={targetLang}
+        aria-label={t("header.langSwitchAria")}
+      >
+        {t("header.langSwitchText")}
+      </a>
       <ThemeIcon />
-      <button type="button" class="menu-toggle" aria-expanded="false" aria-label="Alternar menú">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-label={t("header.menuAria")}
+      >
         [MENU]
       </button>
     </div>
   </div>
 
   <nav class="nav-matrix" id="nav-matrix">
-    <a href="/">/INDEX</a>
-    <a href="/blog/">/BLOG_ARCHIVE</a>
-    <a href="/about/">/MANIFESTO</a>
-    <a href="/tags/">/TAGS</a>
+    <a href={getRelativeLocaleUrl(lang, "")}>{t("nav.home")}</a>
+    <a href={getRelativeLocaleUrl(lang, "blog")}>{t("nav.blog")}</a>
+    <a href={getRelativeLocaleUrl(lang, "about")}>{t("nav.about")}</a>
+    <a href={getRelativeLocaleUrl(lang, "tags")}>{t("nav.tags")}</a>
   </nav>
 </header>
 
 <script>
-  const toggleBtn = document.querySelector('.menu-toggle');
-  const navMatrix = document.getElementById('nav-matrix');
+  const toggleBtn = document.querySelector(".menu-toggle");
+  const navMatrix = document.getElementById("nav-matrix");
 
-  toggleBtn?.addEventListener('click', (e) => {
+  toggleBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
-    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-    toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
-    toggleBtn.textContent = !isExpanded ? '[CLOSE]' : '[MENU]';
-    navMatrix?.classList.toggle('is-open');
+    const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
+    toggleBtn.setAttribute("aria-expanded", String(!isExpanded));
+    toggleBtn.textContent = !isExpanded ? "[CLOSE]" : "[MENU]";
+    navMatrix?.classList.toggle("is-open");
   });
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener("click", (e) => {
     if (!navMatrix?.contains(e.target as Node)) {
-      navMatrix?.classList.remove('is-open');
-      toggleBtn?.setAttribute('aria-expanded', 'false');
-      if (toggleBtn) toggleBtn.textContent = '[MENU]';
+      navMatrix?.classList.remove("is-open");
+      toggleBtn?.setAttribute("aria-expanded", "false");
+      if (toggleBtn) toggleBtn.textContent = "[MENU]";
     }
   });
 </script>

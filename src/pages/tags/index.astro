@@ -1,21 +1,25 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllArchiveEntries } from '../../utils/archive';
+import { getLangFromLocale, useTranslations } from '../../i18n/ui';
 
-const allPosts = await getAllArchiveEntries();
+const lang = getLangFromLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const allPosts = await getAllArchiveEntries(lang);
 const tags = [...new Set(allPosts.flatMap((post) => post.data.tags || []))].sort();
 const pageTitle = "TAGS // INDEX";
 ---
 
-<BaseLayout pageTitle={pageTitle}>
-  <h1>ÍNDICE DE ETIQUETAS</h1>
-  <p>Nodos semánticos y clasificación de archivos del sistema.</p>
+<BaseLayout pageTitle={pageTitle} robots="noindex, follow">
+  <h1>{t('tags.heading')}</h1>
+  <p>{t('tags.subtitle')}</p>
 
   <div class="tags-matrix">
     {tags.map((tag) => {
       const count = allPosts.filter((post) => (post.data.tags || []).includes(tag)).length;
       return (
-        <a class="tag-cell" href={`/tags/${tag}`}>
+        <a class="tag-cell" href={getRelativeLocaleUrl(lang, `tags/${encodeURIComponent(tag)}`)}>
           <span class="tag-name">#{tag}</span>
           <span class="tag-count">[{count}]</span>
         </a>

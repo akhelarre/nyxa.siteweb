@@ -1,9 +1,19 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from './BaseLayout.astro';
+import { getLangFromLocale, useTranslations } from '../i18n/ui';
+import { getCollectionMeta, getCollectionRouteSlug, type CollectionName } from '../utils/archive';
 
 interface NavLink {
   url: string;
   title: string;
+}
+
+interface RelatedPost {
+  url: string;
+  title: string;
+  collection: string;
+  description?: string;
 }
 
 interface Props {
@@ -23,32 +33,126 @@ interface Props {
   totalEntries?: number;
   prevPost?: NavLink | null;
   nextPost?: NavLink | null;
+  esPath?: string;
+  enPath?: string;
+  relatedPosts?: RelatedPost[];
 }
 
-const { frontmatter, entryNumber, totalEntries, prevPost, nextPost } = Astro.props;
+const {
+  frontmatter,
+  entryNumber,
+  totalEntries,
+  prevPost,
+  nextPost,
+  esPath,
+  enPath,
+  relatedPosts = [],
+} = Astro.props;
+const lang = getLangFromLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const localizeUrl = (url: string) => (lang === 'en' && !url.startsWith('/en/') ? `/en${url}` : url);
 
 const collectionLabels: Record<string, string> = {
   cinema_studies: 'CINEMA_STUDIES',
   essays: 'ESSAYS',
   literature: 'LITERATURE'
 };
+const collectionSlug = frontmatter.collection ? getCollectionRouteSlug(frontmatter.collection) : '';
 const collectionLabel = frontmatter.collection
   ? (collectionLabels[frontmatter.collection] || frontmatter.collection.toUpperCase())
   : '';
+const collectionMeta = frontmatter.collection
+  ? getCollectionMeta(lang)[frontmatter.collection as CollectionName]
+  : undefined;
 
 const dateObj = new Date(frontmatter.pubDate);
 const dateIso = !isNaN(dateObj.getTime())
   ? dateObj.toISOString().slice(0, 10)
   : String(frontmatter.pubDate);
+
+const siteOrigin = (Astro.site?.toString() || 'https://nyxa.wtf').replace(/\/+$/, '');
+const pageUrl = `${siteOrigin}${Astro.url.pathname}`;
+const homeUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, '')}`;
+const collectionUrl = collectionSlug
+  ? `${siteOrigin}${getRelativeLocaleUrl(lang, collectionSlug)}`
+  : `${siteOrigin}${getRelativeLocaleUrl(lang, 'blog')}`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: frontmatter.title,
+    description: frontmatter.description || frontmatter.title,
+    inLanguage: lang,
+    datePublished: dateIso,
+    dateModified: dateIso,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+    url: pageUrl,
+    author: {
+      '@type': 'Person',
+      name: frontmatter.author || 'N. Victoria Arenas (Nyxa NV)',
+      url: `${siteOrigin}${getRelativeLocaleUrl(lang, 'about')}`,
+      sameAs: [
+        'https://github.com/akhelarre',
+        'https://www.are.na/nyxa-v-arenas',
+        'https://www.linkedin.com/in/victoria-arenas-445382290/',
+      ],
+    },
+    publisher: {
+      '@type': 'Person',
+      name: 'Nyxa NV',
+      url: siteOrigin,
+    },
+    ...(frontmatter.tags && frontmatter.tags.length > 0
+      ? { keywords: frontmatter.tags.join(', ') }
+      : {}),
+    ...(frontmatter.image?.url
+      ? { image: frontmatter.image.url.startsWith('http') ? frontmatter.image.url : `${siteOrigin}${frontmatter.image.url}` }
+      : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: lang === 'en' ? 'Home' : 'Inicio',
+        item: homeUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: collectionMeta?.label || collectionLabel || 'Archive',
+        item: collectionUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: frontmatter.title,
+        item: pageUrl,
+      },
+    ],
+  },
+];
 ---
 
-<BaseLayout pageTitle={frontmatter.title}>
+<BaseLayout
+  pageTitle={frontmatter.title}
+  description={frontmatter.description}
+  esPath={esPath}
+  enPath={enPath}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <article class="post-article">
-    <nav class="post-top-bar" aria-label="Retorno al archivo">
+    <nav class="post-top-bar" aria-label={t('post.returnAria')}>
       <div class="top-nav-links">
-        <a class="back-btn" href="/blog/">← [VOLVER A /ARCHIVE]</a>
-        {frontmatter.collection && (
-          <a class="back-btn" href={`/${frontmatter.collection}/`}>
+        <a class="back-btn" href={getRelativeLocaleUrl(lang, 'blog')}>{t('post.backArchive')}</a>
+        {collectionSlug && (
+          <a class="back-btn" href={getRelativeLocaleUrl(lang, collectionSlug)}>
             [/{collectionLabel}]
           </a>
         )}
@@ -65,8 +169,8 @@ const dateIso = !isNaN(dateObj.getTime())
         <div class="post-meta-bar">
           <span>DATE // {dateIso}</span>
           {frontmatter.author && <span>AUTHOR // {frontmatter.author}</span>}
-          {frontmatter.collection && (
-            <a class="meta-collection-link" href={`/${frontmatter.collection}/`}>
+          {collectionSlug && (
+            <a class="meta-collection-link" href={getRelativeLocaleUrl(lang, collectionSlug)}>
               COLLECTION // [{collectionLabel}]
             </a>
           )}
@@ -81,7 +185,7 @@ const dateIso = !isNaN(dateObj.getTime())
         {frontmatter.tags && frontmatter.tags.length > 0 && (
           <div class="post-tags">
             {frontmatter.tags.map((tag: string) => (
-              <a class="tag-badge" href={`/tags/${tag}`}>#{tag}</a>
+              <a class="tag-badge" href={getRelativeLocaleUrl(lang, `tags/${encodeURIComponent(tag)}`)}>#{tag}</a>
             ))}
           </div>
         )}
@@ -102,33 +206,50 @@ const dateIso = !isNaN(dateObj.getTime())
       </div>
     </div>
 
-    <nav class="post-pager" aria-label="Navegación entre entradas">
+    {relatedPosts.length > 0 && (
+      <section class="related-section" aria-label={lang === 'en' ? 'Related entries' : 'Lecturas relacionadas'}>
+        <h2 class="related-heading">
+          {lang === 'en' ? 'RELATED TRANSMISSIONS //' : 'LECTURAS RELACIONADAS //'}
+        </h2>
+        <div class="related-grid">
+          {relatedPosts.map((rel) => (
+            <a class="related-card" href={localizeUrl(rel.url)}>
+              <span class="related-col">[{(collectionLabels[rel.collection] || rel.collection).toUpperCase()}]</span>
+              <strong class="related-title">{rel.title}</strong>
+              {rel.description && <span class="related-desc">{rel.description}</span>}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="post-pager" aria-label={t('post.navAria')}>
       {prevPost ? (
-        <a class="pager-cell pager-prev" href={prevPost.url}>
-          <span class="pager-label">← [ENTRADA ANTERIOR]</span>
+        <a class="pager-cell pager-prev" href={localizeUrl(prevPost.url)}>
+          <span class="pager-label">{t('post.prevEntry')}</span>
           <strong class="pager-title">{prevPost.title}</strong>
         </a>
       ) : (
         <div class="pager-cell pager-disabled">
-          <span class="pager-label">[INICIO DEL ARCHIVO]</span>
-          <span class="pager-muted">No hay entradas previas</span>
+          <span class="pager-label">{t('post.startArchive')}</span>
+          <span class="pager-muted">{t('post.noPrev')}</span>
         </div>
       )}
 
-      <a class="pager-cell pager-index" href="/blog/">
-        <span class="pager-label">[ÍNDICE CENTRAL]</span>
+      <a class="pager-cell pager-index" href={getRelativeLocaleUrl(lang, 'blog')}>
+        <span class="pager-label">{t('post.centralIndex')}</span>
         <strong class="pager-title">/ARCHIVE</strong>
       </a>
 
       {nextPost ? (
-        <a class="pager-cell pager-next" href={nextPost.url}>
-          <span class="pager-label">[SIGUIENTE ENTRADA] →</span>
+        <a class="pager-cell pager-next" href={localizeUrl(nextPost.url)}>
+          <span class="pager-label">{t('post.nextEntry')}</span>
           <strong class="pager-title">{nextPost.title}</strong>
         </a>
       ) : (
         <div class="pager-cell pager-disabled pager-next">
-          <span class="pager-label">[FIN DEL ARCHIVO]</span>
-          <span class="pager-muted">Última transmisión registrada</span>
+          <span class="pager-label">{t('post.endArchive')}</span>
+          <span class="pager-muted">{t('post.lastTransmission')}</span>
         </div>
       )}
     </nav>
@@ -144,6 +265,63 @@ const dateIso = !isNaN(dateObj.getTime())
     gap: 1rem;
     margin-bottom: 1.5rem;
     font-size: 0.82rem;
+  }
+
+  .related-section {
+    margin-top: 2rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border-line);
+    background: var(--bg-reading);
+  }
+
+  .related-heading {
+    margin: 0 0 1rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-line);
+    text-decoration: none;
+    color: var(--fg-primary);
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.15s ease;
+  }
+
+  .related-card:hover {
+    border-color: var(--accent);
+  }
+
+  .related-col {
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .related-title {
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .related-desc {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .top-nav-links {
@@ -228,6 +406,7 @@ const dateIso = !isNaN(dateObj.getTime())
     color: var(--fg-muted);
     font-style: italic;
     margin: 0 0 1.25rem 0;
+    overflow-wrap: anywhere;
   }
 
   .post-tags {
@@ -268,6 +447,7 @@ const dateIso = !isNaN(dateObj.getTime())
   .post-content {
     line-height: 1.85;
     letter-spacing: 0.01em;
+    overflow-wrap: break-word;
   }
 
   .post-content :global(p) {
@@ -278,16 +458,33 @@ const dateIso = !isNaN(dateObj.getTime())
 
   .post-content :global(h1),
   .post-content :global(h2),
-  .post-content :global(h3) {
+  .post-content :global(h3),
+  .post-content :global(h4) {
     margin-top: 2.5rem;
     margin-bottom: 1rem;
     line-height: 1.3;
+  }
+
+  .post-content :global(h4) {
+    font-size: 1.05rem;
+    color: var(--fg-primary);
   }
 
   .post-content :global(ul),
   .post-content :global(ol) {
     margin: 1.25rem 0 1.5rem 0;
     padding-left: 1.5rem;
+  }
+
+  .post-content :global(ul.contains-task-list) {
+    list-style: none;
+    padding-left: 0.35rem;
+  }
+
+  .post-content :global(li.task-list-item > input[type="checkbox"]) {
+    accent-color: var(--accent);
+    margin-right: 0.55rem;
+    transform: translateY(1px);
   }
 
   .post-content :global(li) {
@@ -307,6 +504,62 @@ const dateIso = !isNaN(dateObj.getTime())
     border-left: 3px solid var(--accent);
     background: rgba(255, 255, 255, 0.03);
     line-height: 1.75;
+  }
+
+  .post-content :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .post-content :global(table) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.75rem 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .post-content :global(th),
+  .post-content :global(td) {
+    border: 1px solid var(--border-line);
+    padding: 0.6rem 0.85rem;
+    text-align: left;
+    vertical-align: top;
+    color: var(--fg-muted);
+  }
+
+  .post-content :global(th) {
+    color: var(--fg-primary);
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .post-content :global(tr:nth-child(even) td) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .post-content :global(pre) {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border-line);
+    background: rgba(0, 0, 0, 0.18);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    margin: 1.5rem 0;
+  }
+
+  .post-content :global(.footnotes) {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-line);
+    font-size: 0.88rem;
+  }
+
+  .post-content :global(.footnotes ol) {
+    padding-left: 1.35rem;
   }
 
   /* Pager inferior (Anterior / Índice / Siguiente) con mayor aire y separación */

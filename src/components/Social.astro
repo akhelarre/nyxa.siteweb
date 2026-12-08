@@ -1,8 +1,33 @@
 ---
+interface Props {
+  platform: "instagram" | "github" | "youtube" | "are.na" | "linkedin" | string;
+  username: string;
+}
+
 const { platform, username } = Astro.props;
+
+const PLATFORM_URLS: Record<string, (u: string) => string> = {
+  instagram: (u) => `https://www.instagram.com/${encodeURIComponent(u)}`,
+  github: (u) => `https://github.com/${encodeURIComponent(u)}`,
+  youtube: (u) =>
+    `https://www.youtube.com/${
+      u.startsWith("@")
+        ? `@${encodeURIComponent(u.slice(1))}`
+        : encodeURIComponent(u)
+    }`,
+  "are.na": (u) => `https://www.are.na/${encodeURIComponent(u)}`,
+  linkedin: (u) => `https://www.linkedin.com/in/${encodeURIComponent(u)}/`,
+};
+
+const normalizedPlatform = String(platform).toLowerCase();
+const href = PLATFORM_URLS[normalizedPlatform]?.(String(username));
 ---
 
-<a href={`https://www.${platform}.com/${username}`} target="_blank" rel="noopener noreferrer">[{platform.toUpperCase()}]</a>
+{href && (
+  <a href={href} target="_blank" rel="noopener noreferrer">
+    [{normalizedPlatform.toUpperCase()}]
+  </a>
+)}
 
 <style>
   a {
@@ -12,7 +37,10 @@ const { platform, username } = Astro.props;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--border-line);
     text-decoration: none;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background 0.15s ease;
   }
 
   a:hover {

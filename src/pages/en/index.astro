@@ -1,0 +1,208 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPost from "../../components/BlogPost.astro";
+import { getAllArchiveEntries } from "../../utils/archive";
+
+const allPosts = await getAllArchiveEntries("en");
+const recentPosts = allPosts.slice(0, 6);
+const countByCol = (colId: string) =>
+  allPosts.filter((p) => p.collectionName === colId).length;
+const pageTitle = "Nyxa — Virtual Design, Cinema Studies & Essays | Portal 00";
+const pageDescription = "Personal portal of N. Victoria Arenas (Nyxa NV): cinema & media studies, essays on hybrid language, mythology and cyberspace, fiction, and urban chronicles.";
+---
+
+<BaseLayout pageTitle={pageTitle} nodeLabel="PORTAL // 00" description={pageDescription}>
+  <div class="portal-frame">
+    <section>
+      <h1>VIRTUAL DESIGNER</h1>
+      <p>
+        From celluloid to the etheric matter of data. Understanding the image
+        in its mimetic layer. Craft of design and production in image, sound, and
+        motion. Professional Filmmaker and Software Developer.
+      </p>
+    </section>
+
+    <section>
+      <h2>Nyxa What The Fuck ???</h2>
+      <p>
+        This is my personal portal. I spent too long drifting, lost in the
+        anxiety of doomscrolling, infected by memetic virality with the end of
+        the world looming overhead—perhaps also to stop feeling guilty for the
+        joy my work gives me. After a decade dedicated to cinema, I began
+        studying software engineering. The technical rigor of binary logic led
+        me to rethink myself as a filmmaker. After all, I chose the native syntax
+        of Cyberia to abolish my own narrative.
+      </p>
+
+      <h2>The Portal</h2>
+      <p>
+        Y2K. Back then social networks weren’t this evil. The algorithm always
+        shadowbans me. I’m not interested in subversion either—funny how some
+        people think I lean right-wing. I do care about politics; this is an act
+        of sovereignty. This portal is public domain. The repository is on my
+        GitHub. I want this content to make you happy—not even to make you
+        think, just to be useful. I do it for fun. After all, being corpo is
+        super boring.
+      </p>
+    </section>
+  </div>
+
+  <section class="portal-collections">
+    <div class="section-head">
+      <h2>ARCHIVE COLLECTIONS ({allPosts.length} NODES)</h2>
+      <a href={getRelativeLocaleUrl("en", "blog")} class="view-all-link">
+        [EXPLORE FULL /BLOG_ARCHIVE] →
+      </a>
+    </div>
+
+    <div class="col-boxes">
+      <a href={getRelativeLocaleUrl("en", "cinema-studies")} class="col-box">
+        <span class="box-code">01 // CINEMA_STUDIES</span>
+        <h3>Cinema &amp; Media Studies</h3>
+        <p>
+          Lectures, image theory, film analysis, montage, and cine-sensation.
+        </p>
+        <span class="box-count">[{countByCol("cinema_studies")} texts] →</span>
+      </a>
+
+      <a href={getRelativeLocaleUrl("en", "essays")} class="col-box">
+        <span class="box-code">02 // ESSAYS</span>
+        <h3>Essays &amp; Thought</h3>
+        <p>
+          Philosophy, hybrid language, politics, cultural criticism, and cyberspace.
+        </p>
+        <span class="box-count">[{countByCol("essays")} texts] →</span>
+      </a>
+
+      <a href={getRelativeLocaleUrl("en", "literature")} class="col-box">
+        <span class="box-code">03 // LITERATURE</span>
+        <h3>Literature &amp; Chronicles</h3>
+        <p>Fiction, poetry, screenplays, Fosas Negras, and urban chronicles.</p>
+        <span class="box-count">[{countByCol("literature")} texts] →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="portal-recent">
+    <div class="section-head">
+      <h2>LATEST TRANSMISSIONS</h2>
+      <a href={getRelativeLocaleUrl("en", "blog")} class="view-all-link">
+        [VIEW ALL ({allPosts.length})] →
+      </a>
+    </div>
+    <ul class="recent-list">
+      {recentPosts.map((post) => (
+        <BlogPost
+          url={post.url}
+          title={post.data.title}
+          description={post.data.description}
+          pubDate={post.data.pubDate}
+          image={post.data.image}
+          collection={post.collectionName}
+        />
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .portal-frame {
+    background: var(--bg-reading);
+    border: 1px solid var(--border-line);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .portal-frame h1 {
+    margin-top: 0;
+  }
+
+  .portal-collections {
+    margin-bottom: 2.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .view-all-link {
+    font-size: 0.8rem;
+    text-decoration: none;
+    color: var(--accent);
+    border: 1px solid var(--border-line);
+    background: var(--bg-reading);
+    padding: 0.35rem 0.75rem;
+  }
+
+  .view-all-link:hover {
+    border-color: var(--accent);
+  }
+
+  .col-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .col-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--border-line);
+    background: var(--bg-reading);
+    text-decoration: none;
+    color: var(--fg-primary);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .col-box:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .box-code {
+    font-size: 0.74rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .col-box h3 {
+    margin: 0.1rem 0;
+    font-size: 1.15rem;
+  }
+
+  .col-box p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .box-count {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .recent-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+</style>

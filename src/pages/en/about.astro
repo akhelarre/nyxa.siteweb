@@ -1,0 +1,88 @@
+---
+import AboutLayout from '../../layouts/AboutLayout.astro';
+const pageTitle = "MANIFESTO // THE IRIS";
+---
+
+<AboutLayout pageTitle={pageTitle}>
+  <article class="manifesto-body">
+    <h2>Beyond the Retina</h2>
+    <p>
+      The invention of cinema gave us the possibility to see beyond. Early works sought to record motion—to understand what the naked eye could not capture. 125 years have passed since the invention of cinema, and in that time we have forgotten how to see beyond.
+    </p>
+    <p>
+      Cinema lives in bondage. Hundreds of films are born with the same dilemma:
+    </p>
+    <ol>
+      <li><strong>They are anthropocentric:</strong> enslaved to the psychological reality self-imposed by the species.</li>
+      <li><strong>They are two-dimensional:</strong> enslaved to the sense of sight.</li>
+    </ol>
+    <p>
+      The spectator never leaves their comfort zone. There is a fear of going further and discovering all the possibilities that the image offers us.
+    </p>
+    <p>
+      This is the product of our history. We live in a world dominated by savage capitalism. The neo-bourgeoisie is not the most cultured ruling class in the world, so its system of representation—headquartered in Hollywood—is reduced to the pragmatic. We always see a series of shots arranged in the same classical schema, forcing the viewer to perceive visual phenomena in whichever way is most advantageous to the filmmaker, forcing the camera to imitate the work of our own eye.
+    </p>
+    <p>
+      The ruling class places too much importance on seeing. Stock market tickers, mind-numbing television, books that shield inequality: they are seen, yet never felt. The dominance of rational thought denies the other senses. For years, they have kept us living inside repressed bodies.
+    </p>
+
+    <h2>The IRIS and Cine-Sensation</h2>
+    <p>
+      Cinema is the art of organizing the necessary movements of things in space, using a rhythmic artistic ensemble faithful to the properties of the material and the inner rhythm of each thing.
+    </p>
+    <p>
+      We live in a universe filled with chaos. The camera allows us to capture visual chaos and explore dimensions of the visual that go beyond our conscious rational experience.
+    </p>
+    <p>
+      The <strong>IRIS</strong> lives and moves within that chaotic space-time, fixing impressions in a way completely different from the human eye. The more perfected the camera, the better it perceives this chaos. We cannot upgrade our eyes (yet). Today, we all carry an IRIS: we capture sound-sensitive images all the time, yet we fail to unlock the full potential resting in our hands.
+    </p>
+
+    <div class="axioms">
+      <p>The aim is for what is primary and essential to be the <strong>cine-sensation of the world</strong>.</p>
+      <p>The future of cinematic art is the negation of its present.</p>
+      <p>The death of cinema is indispensable for life.</p>
+      <p>Necessity, precision, and speed.</p>
+      <p>Authorship does not exist.</p>
+      <p>Cinema is dead.</p>
+      <p class="final-step">Let us take the next step.</p>
+    </div>
+  </article>
+</AboutLayout>
+
+<style>
+  .manifesto-body {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-line);
+    padding-top: 1.5rem;
+  }
+
+  .manifesto-body ol {
+    color: var(--fg-muted);
+    padding-left: 1.25rem;
+    margin: 1rem 0;
+  }
+
+  .manifesto-body li {
+    margin-bottom: 0.5rem;
+  }
+
+  .axioms {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .axioms p {
+    margin: 0.4rem 0;
+    color: var(--fg-primary);
+    font-weight: 600;
+  }
+
+  .axioms .final-step {
+    margin-top: 1rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+</style>

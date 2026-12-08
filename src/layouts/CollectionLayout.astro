@@ -1,7 +1,9 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from './BaseLayout.astro';
 import BlogPost from '../components/BlogPost.astro';
-import { COLLECTION_META, getAllArchiveEntries, type CollectionMeta } from '../utils/archive';
+import { getAllArchiveEntries, type CollectionMeta } from '../utils/archive';
+import { getLangFromLocale, useTranslations } from '../i18n/ui';
 
 interface Props {
   meta: CollectionMeta;
@@ -9,33 +11,35 @@ interface Props {
 }
 
 const { meta, posts } = Astro.props;
-const allEntries = await getAllArchiveEntries();
+const lang = getLangFromLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const allEntries = await getAllArchiveEntries(lang);
 const countByCol = (colId: string) =>
   allEntries.filter((e) => e.collectionName === colId).length;
 ---
 
-<BaseLayout pageTitle={`COLLECTION // ${meta.title}`}>
+<BaseLayout pageTitle={`${meta.label} — Nyxa`} nodeLabel={`COLLECTION // ${meta.title}`} description={meta.subtitle}>
   <section class={`collection-stage col-theme-${meta.id}`}>
     <header class="col-header">
-      <nav class="col-switcher" aria-label="Cambiar de colección">
-        <a class="col-tab" href="/blog/">
-          [TODOS ({allEntries.length})]
+      <nav class="col-switcher" aria-label={t('col.switchAria')}>
+        <a class="col-tab" href={getRelativeLocaleUrl(lang, 'blog')}>
+          [{t('col.all')} ({allEntries.length})]
         </a>
         <a
           class={`col-tab ${meta.id === 'cinema_studies' ? 'active' : ''}`}
-          href="/cinema_studies/"
+          href={getRelativeLocaleUrl(lang, 'cinema-studies')}
         >
           [01 // CINEMA_STUDIES ({countByCol('cinema_studies')})]
         </a>
         <a
           class={`col-tab ${meta.id === 'essays' ? 'active' : ''}`}
-          href="/essays/"
+          href={getRelativeLocaleUrl(lang, 'essays')}
         >
           [02 // ESSAYS ({countByCol('essays')})]
         </a>
         <a
           class={`col-tab ${meta.id === 'literature' ? 'active' : ''}`}
-          href="/literature/"
+          href={getRelativeLocaleUrl(lang, 'literature')}
         >
           [03 // LITERATURE ({countByCol('literature')})]
         </a>
@@ -51,14 +55,14 @@ const countByCol = (colId: string) =>
             type="search"
             id="col-search"
             class="col-search"
-            placeholder={`Buscar en ${meta.title.toLowerCase()}...`}
-            aria-label={`Buscar textos en ${meta.label}`}
+            placeholder={`${t('col.searchPrefix')} ${meta.title.toLowerCase()}...`}
+            aria-label={`${t('col.searchAriaPrefix')} ${meta.label}`}
           />
         </div>
         <p>{meta.subtitle}</p>
         <div class="col-stats-bar">
           <span class="col-count">
-            [{posts.length} {posts.length === 1 ? 'TEXTO INDEXADO' : 'TEXTOS INDEXADOS'}]
+            [{posts.length} {posts.length === 1 ? t('col.indexedSingle') : t('col.indexedPlural')}]
           </span>
           <span class="col-path">PATH // /content/{meta.id}/*.md</span>
         </div>

@@ -1,12 +1,12 @@
 ---
-import CinemaStudiesLayout from '../../layouts/CinemaStudiesLayout.astro';
-import EssaysLayout from '../../layouts/EssaysLayout.astro';
-import LiteratureLayout from '../../layouts/LiteratureLayout.astro';
-import { getAllArchiveEntries } from '../../utils/archive';
+import CinemaStudiesLayout from "../../layouts/CinemaStudiesLayout.astro";
+import EssaysLayout from "../../layouts/EssaysLayout.astro";
+import LiteratureLayout from "../../layouts/LiteratureLayout.astro";
+import { getAllArchiveEntries, getRelatedEntries } from "../../utils/archive";
 
 export async function getStaticPaths() {
-  const allEntries = await getAllArchiveEntries();
-  const collections = ['cinema_studies', 'essays', 'literature'] as const;
+  const allEntries = await getAllArchiveEntries("es");
+  const collections = ["cinema_studies", "essays", "literature"] as const;
 
   return collections.flatMap((col) => {
     const colEntries = allEntries
@@ -19,7 +19,7 @@ export async function getStaticPaths() {
 
       return {
         params: {
-          collection: entry.collectionName,
+          collection: entry.collectionSlug,
           slug: entry.slugParam,
         },
         props: {
@@ -28,13 +28,15 @@ export async function getStaticPaths() {
           totalEntries: colEntries.length,
           prevPost: prev ? { url: prev.url, title: prev.data.title } : null,
           nextPost: next ? { url: next.url, title: next.data.title } : null,
+          relatedPosts: getRelatedEntries(entry, allEntries, 4),
         },
       };
     });
   });
 }
 
-const { entry, entryNumber, totalEntries, prevPost, nextPost } = Astro.props;
+const { entry, entryNumber, totalEntries, prevPost, nextPost, relatedPosts } =
+  Astro.props;
 const Content = entry.Content;
 
 const LayoutMap = {
@@ -56,6 +58,9 @@ const SelectedLayout =
   totalEntries={totalEntries}
   prevPost={prevPost}
   nextPost={nextPost}
+  esPath={entry.esUrl}
+  enPath={entry.enUrl}
+  relatedPosts={relatedPosts}
 >
   <Content />
 </SelectedLayout>
